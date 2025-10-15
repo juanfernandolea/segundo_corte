@@ -1,0 +1,75 @@
+package controller;
+
+import dao.Conexion;
+import model.Estudiante;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class EstudianteDAO {
+
+    public void agregar(Estudiante e) {
+        String sql = "INSERT INTO estudiantes (nombre, apellido, correo, edad) VALUES (?, ?, ?, ?)";
+        try (Connection con = Conexion.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, e.getNombre());
+            ps.setString(2, e.getApellido());
+            ps.setString(3, e.getCorreo());
+            ps.setInt(4, e.getEdad());
+            ps.executeUpdate();
+            System.out.println("Estudiante agregado correctamente.");
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    public void eliminar(int id) {
+        String sql = "DELETE FROM estudiantes WHERE id=?";
+        try (Connection con = Conexion.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+            System.out.println("Estudiante eliminado.");
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    public void actualizar(Estudiante e) {
+        String sql = "UPDATE estudiantes SET nombre=?, apellido=?, correo=?, edad=? WHERE id=?";
+        try (Connection con = Conexion.getConexion();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, e.getNombre());
+            ps.setString(2, e.getApellido());
+            ps.setString(3, e.getCorreo());
+            ps.setInt(4, e.getEdad());
+            ps.setInt(5, e.getId());
+            ps.executeUpdate();
+            System.out.println("Estudiante actualizado.");
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    public List<Estudiante> listar() {
+        List<Estudiante> lista = new ArrayList<>();
+        String sql = "SELECT * FROM estudiantes";
+        try (Connection con = Conexion.getConexion();
+             Statement st = con.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                Estudiante e = new Estudiante(
+                    rs.getInt("id"),
+                    rs.getString("nombre"),
+                    rs.getString("apellido"),
+                    rs.getString("correo"),
+                    rs.getInt("edad")
+                );
+                lista.add(e);
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        return lista;
+    }
+}
