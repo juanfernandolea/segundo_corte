@@ -1,0 +1,82 @@
+package view;
+
+import controller.EstudianteDAO;
+import model.Estudiante;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.List;
+
+public class EstudianteVista extends JFrame {
+    private EstudianteDAO dao = new EstudianteDAO();
+
+    private JTextField txtId = new JTextField(5);
+    private JTextField txtNombre = new JTextField(10);
+    private JTextField txtApellido = new JTextField(10);
+    private JTextField txtCorreo = new JTextField(10);
+    private JTextField txtEdad = new JTextField(5);
+    private JTable tabla = new JTable();
+
+    public EstudianteVista() {
+        setTitle("Gestión de Estudiantes");
+        setSize(600, 400);
+        setLayout(new FlowLayout());
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+
+        add(new JLabel("ID:")); add(txtId);
+        add(new JLabel("Nombre:")); add(txtNombre);
+        add(new JLabel("Apellido:")); add(txtApellido);
+        add(new JLabel("Correo:")); add(txtCorreo);
+        add(new JLabel("Edad:")); add(txtEdad);
+
+        JButton btnAgregar = new JButton("Agregar");
+        JButton btnActualizar = new JButton("Actualizar");
+        JButton btnEliminar = new JButton("Eliminar");
+        JButton btnListar = new JButton("Listar");
+
+        add(btnAgregar); add(btnActualizar); add(btnEliminar); add(btnListar);
+
+        JScrollPane scroll = new JScrollPane(tabla);
+        scroll.setPreferredSize(new Dimension(550, 200));
+        add(scroll);
+
+        btnAgregar.addActionListener(e -> {
+            Estudiante est = new Estudiante(0,
+                    txtNombre.getText(),
+                    txtApellido.getText(),
+                    txtCorreo.getText(),
+                    Integer.parseInt(txtEdad.getText()));
+            dao.agregar(est);
+            listar();
+        });
+
+        btnActualizar.addActionListener(e -> {
+            Estudiante est = new Estudiante(
+                    Integer.parseInt(txtId.getText()),
+                    txtNombre.getText(),
+                    txtApellido.getText(),
+                    txtCorreo.getText(),
+                    Integer.parseInt(txtEdad.getText()));
+            dao.actualizar(est);
+            listar();
+        });
+
+        btnEliminar.addActionListener(e -> {
+            dao.eliminar(Integer.parseInt(txtId.getText()));
+            listar();
+        });
+
+        btnListar.addActionListener(e -> listar());
+    }
+
+    private void listar() {
+        String[] columnas = {"ID", "Nombre", "Apellido", "Correo", "Edad"};
+        DefaultTableModel modelo = new DefaultTableModel(columnas, 0);
+        List<Estudiante> lista = dao.listar();
+        for (Estudiante e : lista) {
+            modelo.addRow(new Object[]{e.getId(), e.getNombre(), e.getApellido(), e.getCorreo(), e.getEdad()});
+        }
+        tabla.setModel(modelo);
+    }
+}
